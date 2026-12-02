@@ -265,7 +265,7 @@ function GroupSearcher({
           ...(groupKycExport.parameters || [
             'includePrimaryRecipientData: true',
             'primaryRecipientOnly: true',
-          ]).filter((parameter) => !/^\s*fileFormat\s*:/.test(parameter)),
+          ]).filter((parameter) => !/^\s*file_?format\s*:/i.test(parameter)),
           'fileFormat: "xlsx"',
         ],
         picker: {
