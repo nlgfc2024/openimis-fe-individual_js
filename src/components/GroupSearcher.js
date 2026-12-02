@@ -261,9 +261,11 @@ function GroupSearcher({
         fields: groupKycExport.fields,
         columns: kycExportColumns,
         additionalFields: {},
-        parameters: groupKycExport.parameters || [
-          'includePrimaryRecipientData: true',
-          'primaryRecipientOnly: true',
+        parameters: [
+          ...(groupKycExport.parameters || [
+            'includePrimaryRecipientData: true',
+            'primaryRecipientOnly: true',
+          ]).filter((parameter) => !/^\s*fileFormat\s*:/.test(parameter)),
           'fileFormat: "xlsx"',
         ],
         picker: {
