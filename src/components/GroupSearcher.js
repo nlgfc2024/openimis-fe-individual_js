@@ -264,6 +264,7 @@ function GroupSearcher({
         parameters: groupKycExport.parameters || [
           'includePrimaryRecipientData: true',
           'primaryRecipientOnly: true',
+          'fileFormat: "xlsx"',
         ],
         picker: {
           pubRef: groupKycExport.pickerPubRef || 'socialProtection.BenefitPlanPicker',
@@ -291,7 +292,7 @@ function GroupSearcher({
   useEffect(() => {
     if (groupExport) {
       const fileName = pendingKycExportRef.current
-        ? `${formatMessage(intl, 'individual', 'export.filename.kyc')}.csv`
+        ? `${formatMessage(intl, 'individual', 'export.filename.kyc')}.xlsx`
         : `${formatMessage(intl, 'individual', 'export.filename.groups')}.csv`;
       downloadExport(groupExport, fileName)();
       clearGroupExport();
