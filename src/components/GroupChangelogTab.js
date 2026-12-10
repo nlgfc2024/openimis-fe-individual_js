@@ -2,7 +2,6 @@ import React from 'react';
 import { Tab } from '@material-ui/core';
 import { formatMessage, PublishedComponent } from '@openimis/fe-core';
 import { GROUP_CHANGELOG_TAB_VALUE } from '../constants';
-import IndividualHistorySearcher from './IndividualHistorySearcher';
 
 function GroupChangelogTabLabel({
   intl, onChange, tabStyle, isSelected, group,
@@ -34,7 +33,6 @@ function GroupChangelogTabPanel({
         pubRef="individual.GroupHistorySearcher"
         groupId={group?.id}
       />
-      <IndividualHistorySearcher groupId={group?.id} />
     </PublishedComponent>
   );
 }
