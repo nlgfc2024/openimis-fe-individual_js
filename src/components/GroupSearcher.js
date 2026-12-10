@@ -353,6 +353,7 @@ function GroupSearcher({
         chooseExportableColumns
         exportFieldLabel={formatMessage(intl, 'individual', 'export.groupLabel')}
         enableHeaderActionButtons={!readOnly}
+        reverseActionContributions
         downloadWithIconButton
         compactLayout
         resetFiltersOnUnmount
