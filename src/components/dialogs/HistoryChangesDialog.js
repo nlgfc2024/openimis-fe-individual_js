@@ -27,6 +27,13 @@ const FIELD_LABEL_KEYS = {
   'json_ext.payment_provider_code': 'historyChanges.field.paymentProviderCode',
 };
 
+const HIDDEN_FIELDS = new Set([
+  'id',
+  'is_deleted',
+  'location',
+  'replacement_uuid',
+]);
+
 function fieldLabel(intl, field) {
   if (FIELD_LABEL_KEYS[field]) {
     return formatMessage(intl, 'individual', FIELD_LABEL_KEYS[field]);
@@ -36,8 +43,11 @@ function fieldLabel(intl, field) {
 
 function HistoryChangesDialog({ intl, changes }) {
   const [isOpen, setIsOpen] = useState(false);
+  const visibleChanges = Array.isArray(changes)
+    ? changes.filter((change) => !HIDDEN_FIELDS.has(change.field))
+    : [];
 
-  if (!Array.isArray(changes) || changes.length === 0) return '-';
+  if (visibleChanges.length === 0) return '-';
 
   return (
     <>
@@ -70,7 +80,7 @@ function HistoryChangesDialog({ intl, changes }) {
               </TableRow>
             </TableHead>
             <TableBody>
-              {changes.map((change) => (
+              {visibleChanges.map((change) => (
                 <TableRow key={change.field}>
                   <TableCell>{fieldLabel(intl, change.field)}</TableCell>
                   <TableCell>{change.oldValue ?? '-'}</TableCell>
