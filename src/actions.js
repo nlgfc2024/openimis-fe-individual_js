@@ -98,7 +98,12 @@ const GROUP_INDIVIDUAL_HISTORY_FULL_PROJECTION = [
 
 const GROUP_HISTORY_FULL_PROJECTION = (mm) => GROUP_FULL_PROJECTION(mm).filter(
   (item) => item !== 'head {firstName, lastName}',
-);
+).concat('changes {field oldValue newValue}');
+
+const INDIVIDUAL_HISTORY_FULL_PROJECTION = (mm) => [
+  ...INDIVIDUAL_FULL_PROJECTION(mm),
+  'changes {field oldValue newValue}',
+];
 
 const UPLOAD_HISTORY_FULL_PROJECTION = () => [
   'id',
@@ -149,7 +154,11 @@ export function fetchIndividual(mm, params) {
 }
 
 export function fetchIndividualHistory(mm, params) {
-  const payload = formatPageQueryWithCount('individualHistory', params, INDIVIDUAL_FULL_PROJECTION(mm));
+  const payload = formatPageQueryWithCount(
+    'individualHistory',
+    params,
+    INDIVIDUAL_HISTORY_FULL_PROJECTION(mm),
+  );
   return graphql(payload, ACTION_TYPE.SEARCH_INDIVIDUAL_HISTORY);
 }
 
