@@ -7,6 +7,7 @@ import {
   withStyles,
 } from '@material-ui/core';
 import {
+  SearchFilterOptions,
   formatMessage,
   TextInput,
   PublishedComponent,
@@ -50,23 +51,21 @@ function FilterCheckbox({
   checked, onChange, label, intl, filterName,
 }) {
   return (
-    <Grid item xs={2}>
-      <FormControlLabel
-        control={(
-          <Checkbox
-            checked={checked}
-            onChange={onChange}
-            name={filterName}
-          />
-        )}
-        label={formatMessage(intl, INDIVIDUAL_MODULE_NAME, label)}
-      />
-    </Grid>
+    <FormControlLabel
+      control={(
+        <Checkbox
+          checked={checked}
+          onChange={onChange}
+          name={filterName}
+        />
+      )}
+      label={formatMessage(intl, INDIVIDUAL_MODULE_NAME, label)}
+    />
   );
 }
 
 function Filter({
-  intl, classes, filters, onChangeFilters, filterFields, checkboxFields,
+  intl, classes, filters, onChangeFilters, filterFields, optionFields = [],
 }) {
   const { onChangeStringFilter, onChangeFilter } = useFilterChangeHandler(onChangeFilters);
 
@@ -83,18 +82,6 @@ function Filter({
         />
       ))}
 
-      {checkboxFields.map((field) => (
-        <FilterCheckbox
-          key={field.name}
-          checked={filters?.[field.name]?.value ?? false}
-          onChange={(event) => onChangeFilter(field.name, event.target.checked)}
-          label={field.label}
-          intl={intl}
-          moduleName={INDIVIDUAL_MODULE_NAME}
-          filterName={field.name}
-        />
-      ))}
-
       <Grid item xs={12}>
         <PublishedComponent
           pubRef="location.DetailedLocationFilter"
@@ -105,6 +92,20 @@ function Filter({
           anchor="parentLocation"
         />
       </Grid>
+      {optionFields.length > 0 && (
+        <SearchFilterOptions>
+          {optionFields.map((field) => (
+            <FilterCheckbox
+              key={field.name}
+              checked={filters?.[field.name]?.value ?? false}
+              onChange={(event) => onChangeFilter(field.name, event.target.checked)}
+              label={field.label}
+              intl={intl}
+              filterName={field.name}
+            />
+          ))}
+        </SearchFilterOptions>
+      )}
     </Grid>
   );
 }
