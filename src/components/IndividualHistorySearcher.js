@@ -13,6 +13,7 @@ import { fetchIndividualHistory } from '../actions';
 import { DEFAULT_PAGE_SIZE, EMPTY_STRING, ROWS_PER_PAGE_OPTIONS } from '../constants';
 import IndividualHistoryFilter from './IndividualHistoryFilter';
 import AdditionalFieldsDialog from './dialogs/AdditionalFieldsDialog';
+import HistoryChangesDialog from './dialogs/HistoryChangesDialog';
 
 function IndividualHistorySearcher({
   intl,
@@ -25,6 +26,7 @@ function IndividualHistorySearcher({
   errorIndividualHistory,
   individualHistoryTotalCount,
   individualId,
+  groupId,
 }) {
   const fetch = (params) => fetchIndividualHistory(modulesManager, params);
 
@@ -36,6 +38,7 @@ function IndividualHistorySearcher({
     'individualHistory.dateUpdated',
     'individualHistory.version',
     'individualHistory.jsonExt',
+    'individualHistory.changes',
     'individualHistory.userUpdated',
   ];
 
@@ -56,6 +59,9 @@ function IndividualHistorySearcher({
       <AdditionalFieldsDialog
         individualJsonExt={individualHistory?.jsonExt}
       />
+    ),
+    (individualHistory) => (
+      <HistoryChangesDialog changes={individualHistory?.changes} />
     ),
     (individualHistory) => individualHistory?.userUpdated?.username,
   ];
@@ -83,6 +89,12 @@ function IndividualHistorySearcher({
         filter: `id: "${individualId}"`,
       };
     }
+    if (groupId !== null && groupId !== undefined) {
+      filters.groupId = {
+        value: groupId,
+        filter: `groupId: "${groupId}"`,
+      };
+    }
     return filters;
   };
 
@@ -106,15 +118,18 @@ function IndividualHistorySearcher({
         fetchingItems={fetchingIndividualHistory}
         fetchedItems={fetchedIndividualHistory}
         errorItems={errorIndividualHistory}
-        tableTitle={formatMessageWithValues(intl, 'individual', 'individualHistoryList.searcherResultsTitle', {
-          individualHistoryTotalCount,
-        })}
+        tableTitle={formatMessageWithValues(
+          intl,
+          'individual',
+          groupId ? 'groupHistory.memberHistoryTitle' : 'individualHistoryList.searcherResultsTitle',
+          { individualHistoryTotalCount },
+        )}
         headers={headers}
         itemFormatters={itemFormatters}
         sorts={sorts}
         rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
         defaultPageSize={DEFAULT_PAGE_SIZE}
-        defaultOrderBy="-version"
+        defaultOrderBy="-dateUpdated"
         rowIdentifier={rowIdentifier}
         defaultFilters={defaultFilters()}
         cacheFiltersKey="individualHistoryFilterChache"

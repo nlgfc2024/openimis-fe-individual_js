@@ -11,6 +11,7 @@ import {
 import { DEFAULT_PAGE_SIZE, EMPTY_STRING, ROWS_PER_PAGE_OPTIONS } from '../constants';
 import GroupHistoryFilter from './GroupHistoryFilter';
 import { fetchGroupHistory } from '../actions';
+import HistoryChangesDialog from './dialogs/HistoryChangesDialog';
 
 function GroupHistorySearcher({
   groupId,
@@ -35,6 +36,7 @@ function GroupHistorySearcher({
     'groupHistory.dateUpdated',
     'groupHistory.version',
     'groupHistory.members',
+    'groupHistory.changes',
     'groupHistory.userUpdated',
   ];
 
@@ -62,6 +64,9 @@ function GroupHistorySearcher({
       const jsonExt = groupHistory?.jsonExt ? JSON.parse(groupHistory.jsonExt) : null;
       return jsonExt?.members ? Object.values(jsonExt?.members).map((value) => `${value}, `) : EMPTY_STRING;
     },
+    (groupHistory) => (
+      <HistoryChangesDialog changes={groupHistory?.changes} />
+    ),
     (groupHistory) => groupHistory?.userUpdated?.username,
   ];
 
@@ -117,7 +122,7 @@ function GroupHistorySearcher({
         sorts={sorts}
         rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
         defaultPageSize={DEFAULT_PAGE_SIZE}
-        defaultOrderBy="id"
+        defaultOrderBy="-dateUpdated"
         rowIdentifier={rowIdentifier}
         defaultFilters={defaultFilters()}
         cacheFiltersKey="groupHistoryFilterCache"
