@@ -17,7 +17,7 @@ function GroupFilter({
     { name: 'lastName', label: 'group.individual.lastName' },
   ];
 
-  const checkboxFields = modulesManager.getConf('fe-individual', 'show_missing_location_filter', true)
+  const optionFields = modulesManager.getConf('fe-individual', 'show_missing_location_filter', true)
     ? [{ name: 'location_Isnull', label: 'hasNoLocation' }]
     : [];
 
@@ -28,7 +28,7 @@ function GroupFilter({
       filters={filters}
       onChangeFilters={onChangeFilters}
       filterFields={filterFields}
-      checkboxFields={checkboxFields}
+      optionFields={optionFields}
     />
   );
 }
