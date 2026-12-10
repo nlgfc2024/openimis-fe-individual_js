@@ -12,10 +12,12 @@ function IndividualFilter({
     { name: 'lastName', label: 'individual.lastName', lookup: CONTAINS_LOOKUP },
   ];
 
-  const optionFields = modulesManager.getConf('fe-individual', 'show_deleted_filter', true)
-    ? [{ name: 'isDeleted', label: 'isDeleted' }] : [];
-  const checkboxFields = modulesManager.getConf('fe-individual', 'show_missing_location_filter', true)
-    ? [{ name: 'location_Isnull', label: 'hasNoLocation' }] : [];
+  const optionFields = [
+    ...(modulesManager.getConf('fe-individual', 'show_deleted_filter', true)
+      ? [{ name: 'isDeleted', label: 'isDeleted' }] : []),
+    ...(modulesManager.getConf('fe-individual', 'show_missing_location_filter', true)
+      ? [{ name: 'location_Isnull', label: 'hasNoLocation' }] : []),
+  ];
 
   return (
     <Filter
@@ -24,7 +26,6 @@ function IndividualFilter({
       filters={filters}
       onChangeFilters={onChangeFilters}
       filterFields={filterFields}
-      checkboxFields={checkboxFields}
       optionFields={optionFields}
     />
   );

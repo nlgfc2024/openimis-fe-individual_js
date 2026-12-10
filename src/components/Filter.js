@@ -65,7 +65,7 @@ function FilterCheckbox({
 }
 
 function Filter({
-  intl, classes, filters, onChangeFilters, filterFields, checkboxFields = [], optionFields = [],
+  intl, classes, filters, onChangeFilters, filterFields, optionFields = [],
 }) {
   const { onChangeStringFilter, onChangeFilter } = useFilterChangeHandler(onChangeFilters);
 
@@ -80,18 +80,6 @@ function Filter({
           onChange={onChangeStringFilter(field.name, field.lookup)}
           classes={classes}
         />
-      ))}
-
-      {checkboxFields.map((field) => (
-        <Grid item xs={2} key={field.name}>
-          <FilterCheckbox
-            checked={filters?.[field.name]?.value ?? false}
-            onChange={(event) => onChangeFilter(field.name, event.target.checked)}
-            label={field.label}
-            intl={intl}
-            filterName={field.name}
-          />
-        </Grid>
       ))}
 
       <Grid item xs={12}>
