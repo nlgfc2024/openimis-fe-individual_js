@@ -1,7 +1,36 @@
-export const getGroupValidationFilterVisibility = (modulesManager) => ({
-  status: modulesManager.getConf('fe-individual', 'show_group_validation_status_filter', false) === true,
-  uploadDate: modulesManager.getConf('fe-individual', 'show_group_validation_upload_date_filter', false) === true,
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+export const getGroupSearchProgrammeConfig = (modulesManager) => {
+  const config = modulesManager.getConf('fe-individual', 'group_search_validation_filters', {});
+  return isObject(config) ? config : {};
+};
+
+const applyVisibility = (base, configured) => ({
+  status: typeof configured?.status === 'boolean' ? configured.status : base.status,
+  uploadDate: typeof configured?.uploadDate === 'boolean' ? configured.uploadDate : base.uploadDate,
 });
+
+export const getGroupValidationFilterVisibility = (modulesManager, programme = null) => {
+  const config = getGroupSearchProgrammeConfig(modulesManager);
+  const defaults = applyVisibility({
+    status: modulesManager.getConf('fe-individual', 'show_group_validation_status_filter', false) === true,
+    uploadDate: modulesManager.getConf('fe-individual', 'show_group_validation_upload_date_filter', false) === true,
+  }, config.defaults);
+  const code = String(programme?.code ?? '').trim().toUpperCase();
+  const programmes = isObject(config.programmes) ? config.programmes : {};
+  const override = code ? Object.entries(programmes).find(([key]) => key.trim().toUpperCase() === code)?.[1] : null;
+  return applyVisibility(defaults, override);
+};
+
+export const groupProgrammeFilterChanges = (programme, visibility, decodedId = null) => [
+  {
+    id: 'benefitPlanId',
+    value: programme || null,
+    filter: programme ? `benefitPlanId: ${JSON.stringify(decodedId)}` : null,
+  },
+  ...(!visibility.status ? [{ id: 'validationStatus', value: null, filter: null }] : []),
+  ...(!visibility.uploadDate ? [{ id: 'validationUploadDate', value: null, filter: null }] : []),
+];
 
 export const groupValidationStatusChange = (value) => ({
   id: 'validationStatus',

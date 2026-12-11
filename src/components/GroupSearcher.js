@@ -89,12 +89,18 @@ function GroupSearcher({
   additionalQueryFilters = {},
   queryName = 'group',
   preserveBackendOrder = false,
+  programme = null,
 }) {
   const [groupToDelete, setGroupToDelete] = useState(null);
   const [deletedGroupUuids, setDeletedGroupUuids] = useState([]);
   const [appliedCustomFilters, setAppliedCustomFilters] = useState([CLEARED_STATE_FILTER]);
   const [appliedFiltersRowStructure, setAppliedFiltersRowStructure] = useState([CLEARED_STATE_FILTER]);
   const prevSubmittingMutationRef = useRef();
+
+  useEffect(() => {
+    setAppliedCustomFilters([CLEARED_STATE_FILTER]);
+    setAppliedFiltersRowStructure([CLEARED_STATE_FILTER]);
+  }, [programme?.id]);
 
   function groupUpdatePageUrl(group) {
     return `${modulesManager.getRef('individual.route.group')}/${group?.id}`;
@@ -218,7 +224,13 @@ function GroupSearcher({
         filter: 'isDeleted: false',
       },
     };
-    return searcherDefaultFilters(readOnly, filters, additionalQueryFilters);
+    const programmeFilters = programme?.id ? {
+      benefitPlanId: {
+        value: programme,
+        filter: `benefitPlanId: ${JSON.stringify(decodeId(programme.id))}`,
+      },
+    } : {};
+    return searcherDefaultFilters(readOnly, filters, { ...additionalQueryFilters, ...programmeFilters });
   };
 
   const [failedExport, setFailedExport] = useState(false);
@@ -315,12 +327,14 @@ function GroupSearcher({
       classes={props.classes}
       filters={props.filters}
       onChangeFilters={props.onChangeFilters}
+      programme={programme}
     />
   );
 
   return (
     <div>
       <Searcher
+        key={programme?.id || 'all-programmes'}
         module="individual"
         fetch={fetch}
         items={groups}
@@ -373,7 +387,7 @@ function GroupSearcher({
           FilterPane: groupFilter,
           onDoubleClick,
           exportFetch: exportGroups,
-          cacheFiltersKey: 'groupsFilterCache',
+          cacheFiltersKey: programme?.id ? `groupsFilterCache-${programme.id}` : 'groupsFilterCache',
         })}
         exportOptions={groupExportOptions}
         // eslint-disable-next-line react/jsx-props-no-spreading

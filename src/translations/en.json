@@ -193,6 +193,7 @@
   "group.validationStatus.verified": "Verified",
   "group.validationStatus.notVerified": "Not verified",
   "group.validationUploadDate": "Validation upload date",
+  "group.searchProgramme": "Programme",
   "groupChangelog.label": "Change Log",
   "groupTasks.label": "Tasks",
   "groupPicker.label": "Select a group.",

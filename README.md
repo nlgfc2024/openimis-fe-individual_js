@@ -79,3 +79,52 @@ Search, pagination and CSV export merge upload-date predicates with Advanced
 Filters into a single `customFilters` argument, preserving both interfaces' state.
 The backend must support the existing string custom-filter protocol and
 `validationStatus`; no new backend argument or database migration is needed.
+
+## Programme-specific household search
+
+Separate deployments can continue using the two boolean settings above. A
+deployment serving several programmes can additionally configure:
+
+```json
+{
+  "show_group_validation_status_filter": true,
+  "show_group_validation_upload_date_filter": true,
+  "group_search_validation_filters": {
+    "showProgramPicker": true,
+    "defaults": { "status": false, "uploadDate": false },
+    "programmes": {
+      "ACTUAL_RMEP_CODE": { "status": true, "uploadDate": true },
+      "ACTUAL_UPG_CODE": { "status": true, "uploadDate": false }
+    }
+  }
+}
+```
+
+Precedence is: legacy boolean settings, then `defaults`, then the selected
+programme's explicit boolean overrides. Omitted override fields inherit. Keys
+match the actual BenefitPlan `code` (trimmed, case-insensitive), never its display
+name; use numeric codes where the deployment's programmes have numeric codes.
+No selection and unmatched programmes use the defaults. The example codes above
+are placeholders to replace with values from the target database. Setting
+`showProgramPicker` to false omits the picker and retains deployment-level defaults.
+
+The optional picker lists accessible household Benefit Plans using the existing
+Social Protection picker and sends the selected plan's decoded ID through the
+existing `benefitPlanId` query argument. Changing or clearing it also deletes
+normal validation restrictions whose controls become hidden, while keeping name,
+code, geography, Advanced Filters and still-visible validation criteria. Clear
+Filters returns to the unselected deployment defaults.
+
+A parent screen can instead pass `programme={{id, code}}` to `GroupSearcher`.
+That fixed context supplies the membership query filter and visibility override,
+hides the optional picker, and uses separate Searcher/cache state per programme.
+Changing the parent context starts a fresh search, and Clear Filters retains its
+fixed programme. `id` is the GraphQL ID; `code` is the real programme code.
+
+Programme scope means **household membership in that Benefit Plan**. Validation
+controls still search the household's current status and current recorded upload
+timestamp; they do not assert that the assessment was performed for the selected
+programme or search historical assessments. Backend programme/location access
+checks remain authoritative. The existing KYC export dialog can deliberately
+override membership scope with its own Phase selection, as before; normal CSV
+export retains the search's selected programme and validation criteria.

@@ -24,6 +24,26 @@ test('deployments opt into either validation control independently', () => {
   })), { status: false, uploadDate: true });
 });
 
+test('programme visibility overrides defaults by actual code with partial inheritance', () => {
+  const mm = manager({
+    show_group_validation_status_filter: true,
+    show_group_validation_upload_date_filter: true,
+    group_search_validation_filters: {
+      defaults: { status: false },
+      programmes: { ' rMeP ': { status: true, uploadDate: false }, '202660956': { uploadDate: false } },
+    },
+  });
+  assert.deepEqual(getGroupValidationFilterVisibility(mm), { status: false, uploadDate: true });
+  assert.deepEqual(getGroupValidationFilterVisibility(mm, { code: 'RMEP' }), { status: true, uploadDate: false });
+  assert.deepEqual(getGroupValidationFilterVisibility(mm, { code: '202660956' }), { status: false, uploadDate: false });
+  assert.deepEqual(getGroupValidationFilterVisibility(mm, { code: 'other', name: 'RMEP' }), {
+    status: false, uploadDate: true,
+  });
+  assert.deepEqual(getGroupValidationFilterVisibility(manager({ group_search_validation_filters: [] })), {
+    status: false, uploadDate: false,
+  });
+});
+
 test('upload date targets the upload timestamp and rejects invalid calendar dates', () => {
   assert.deepEqual(JSON.parse(dateChange.filter.slice('customFilters: '.length)), [
     'validation_uploaded_at__istartswith__string="2026-12-10"',
