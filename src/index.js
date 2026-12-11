@@ -78,7 +78,6 @@ const BENEFIT_PLAN_TABS_PANEL_REF_KEY = 'socialProtection.BenefitPlansListTabPan
 const { BenefitPlansListTabLabel, BenefitPlansListTabPanel } = getBenefitPlansListTab();
 
 const DEFAULT_CONFIG = {
-  business_details_enabled: false,
   translations: [{ key: 'en', messages: flatten(messages_en) }],
   reducers: [{ key: 'individual', reducer }],
   'home.HomePage.customDashboard': GroupsPage,

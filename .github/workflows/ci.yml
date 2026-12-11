@@ -22,7 +22,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm install --include=dev --ignore-scripts --legacy-peer-deps
+      # The host application supplies these UI peers at runtime. A standalone
+      # module install with --legacy-peer-deps does not install them for tests.
+      - name: Install module and UI test dependencies
+        run: |
+          npm install --include=dev --ignore-scripts --legacy-peer-deps --no-save --package-lock=false \
+            react@17.0.2 react-dom@17.0.2 @material-ui/core@4.12.4
       - run: npm test
 
   call:

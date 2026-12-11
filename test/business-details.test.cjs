@@ -29,6 +29,8 @@ test('the deployment flag is opt-in and requires a saved individual, not enrolme
   assert.equal(canShowBusinessDetails(enabledManager, {}), false);
   assert.equal(canShowBusinessDetails(enabledManager, null), false);
   assert.equal(canShowBusinessDetails(undefined, { id: 'person' }), false);
+  const defaultManager = { getConf: (_module, _key, fallback) => fallback };
+  assert.equal(canShowBusinessDetails(defaultManager, { id: 'person' }), false);
   for (const configured of [undefined, null, false, 'true', 1, {}]) {
     assert.equal(canShowBusinessDetails({ getConf: () => configured }, { id: 'person' }), false);
   }
@@ -215,7 +217,6 @@ test('module registration puts Business Details immediately after Household Hist
   });
   const { IndividualModule } = loadEsModule(filename, mocks);
   const defaults = IndividualModule({});
-  assert.equal(defaults.business_details_enabled, false);
   assert.deepEqual(defaults['individual.TabPanel.label'].map((item) => item.name), [
     'BenefitPlansListTabLabel', 'IndividalChangelogTabLabel', 'IndividalTaskTabLabel',
     'BenefitsTabLabel', 'GroupIndividualHistoryTabLabel', 'BusinessDetailsTabLabel',
