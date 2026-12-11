@@ -10,6 +10,7 @@ import {
   prepareMutation,
 } from '@openimis/fe-core';
 import { ACTION_TYPE } from './reducer';
+import { mergeGroupCustomFilterParams } from './util/group-validation-filters';
 import {
   CLEAR, ERROR, REQUEST, SET, SUCCESS,
 } from './util/action-type';
@@ -140,7 +141,7 @@ export function fetchGroupIndividuals(params) {
 }
 
 export function fetchGroups(mm, params, queryName = 'group') {
-  const payload = formatPageQueryWithCount(queryName, params, GROUP_FULL_PROJECTION(mm));
+  const payload = formatPageQueryWithCount(queryName, mergeGroupCustomFilterParams(params), GROUP_FULL_PROJECTION(mm));
   return graphql(payload, ACTION_TYPE.SEARCH_GROUPS);
 }
 
@@ -560,9 +561,10 @@ export function fetchMutationByLabel(clientMutationLabel) {
 }
 
 export function downloadGroups(params) {
+  const parameters = mergeGroupCustomFilterParams(params);
   const payload = `
     {
-      groupExport${!!params && params.length ? `(${params.join(',')})` : ''}
+      groupExport${parameters.length ? `(${parameters.join(',')})` : ''}
     }`;
   return graphql(payload, ACTION_TYPE.GROUP_EXPORT);
 }
