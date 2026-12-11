@@ -46,6 +46,7 @@ None
 * `state.core.user`, to access user info (rights,...)
 
 ## Configurations Options
+* `fe-individual.business_details_enabled`: defaults to `false`. Set the JSON boolean `true` to show the read-only Business Details tab after Household History on every existing individual profile in that deployment, including individuals with zero programmes and no business answers. No enrolment or business-Yes condition is applied.
 * `fe-individual.individual_default_tab`: the tab the Individual page opens on; defaults to `BenefitPlansListTab` (Programs). Set it when an installation removes that tab, e.g. `msrEtlKoboApplicationTab` for the Kobo application.
 * `fe-individual."individual.TabPanel.label"` and `fe-individual."individual.TabPanel.panel"`: like any contribution key, set in the module configuration to replace this module's Individual page tabs; `[]` removes them all (Programs, Change log, Tasks, Benefits, Household history), leaving tabs other modules contribute.
 * `fe-individual.group_export_fields`: group export fields; defaults to `["id", "code"]`.
@@ -79,3 +80,56 @@ Search, pagination and CSV export merge upload-date predicates with Advanced
 Filters into a single `customFilters` argument, preserving both interfaces' state.
 The backend must support the existing string custom-filter protocol and
 `validationStatus`; no new backend argument or database migration is needed.
+
+### Business Details (UAT-023)
+
+Deploy the supporting frontend, then merge this setting into the exposed `fe-individual`
+ModuleConfiguration (`layer: fe`):
+
+```json
+{
+  "business_details_enabled": true
+}
+```
+
+The default individual tabs are Programs, Change log, Tasks, Benefits, Household
+History, and Business Details. The new tab reads the already loaded individual's
+`jsonExt`; it does not issue another query, update data, mark the form dirty, or
+change the default opening tab. Show Additional Fields continues to display the
+same underlying JSON. Reopen/reload a profile after a validation-list upload to
+retrieve its latest saved answers.
+
+| Individual JSON key | Profile label |
+| --- | --- |
+| `business_experience` | Does member have a business |
+| `type_of_business` | Business Type / Priority Sector Alignment |
+| `business_period` | Business Operating Period |
+| `business_capital` | Business Capital |
+| `business_skills` | Business Skills |
+
+Both object and JSON-string representations are supported. Empty records retain
+the tab with a clear message. Partial records show missing answers as Not captured;
+empty dependent answers with business No show Not applicable. Existing dependent
+answers are still displayed even when the business answer is No. Boolean and
+numeric Yes/No representations are supported, and zero remains visible. Malformed
+JSON shows an error within the tab; unsupported compound field values show
+Unavailable without affecting the other answers.
+
+These keys are shared by older business imports and current RMEP validation.
+The tab displays current recorded values, not a programme-specific assessment or
+upload history. Month-band and capital-band descriptions are shown as saved.
+Numeric business periods display their value with “unit not recorded”; the view
+does not infer months or convert older values. It does not infer an RMEP upload
+date or approval from the individual's general modification date or validation status.
+
+The feature inherits existing profile/query access. The deployment setting controls
+presentation; it is not a new permission or a restriction on Show Additional Fields.
+In a shared Jobs Now deployment, enabling it shows the tab on all accessible
+individual profiles, not only enrolled RMEP participants.
+
+Custom `individual.TabPanel.label` / `.panel` arrays still replace this module's
+defaults. To include Business Details in a custom layout, add the published refs
+`individual.BusinessDetailsTabLabel` and `individual.BusinessDetailsTabPanel` to
+the respective arrays, keeping the label after Household History and the flag
+enabled. Empty arrays, including the UMEP layout, continue to suppress the default
+tabs. Omit the setting or set it to `false` to hide the tab without removing data.

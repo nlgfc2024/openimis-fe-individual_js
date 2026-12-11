@@ -64,6 +64,7 @@ import {
 } from './components/tasks/GroupImportTasks';
 import { BenefitsGroupTabLabel, BenefitsGroupTabPanel } from './components/BenefitsGroupTab';
 import ImportDataApiPage from './pages/ImportDataApiPage';
+import { BusinessDetailsTabLabel, BusinessDetailsTabPanel } from './components/BusinessDetailsTab';
 
 const ROUTE_INDIVIDUALS = 'individuals';
 const ROUTE_INDIVIDUAL = 'individuals/individual';
@@ -77,6 +78,7 @@ const BENEFIT_PLAN_TABS_PANEL_REF_KEY = 'socialProtection.BenefitPlansListTabPan
 const { BenefitPlansListTabLabel, BenefitPlansListTabPanel } = getBenefitPlansListTab();
 
 const DEFAULT_CONFIG = {
+  business_details_enabled: false,
   translations: [{ key: 'en', messages: flatten(messages_en) }],
   reducers: [{ key: 'individual', reducer }],
   'home.HomePage.customDashboard': GroupsPage,
@@ -126,6 +128,8 @@ const DEFAULT_CONFIG = {
     { key: 'individual.IndividualsUploadHistoryDialog', ref: IndividualsUploadHistoryDialog },
     { key: 'individual.GroupIndividualHistorySearcher', ref: GroupIndividualHistorySearcher },
     { key: 'individual.IndividualPicker', ref: IndividualPicker },
+    { key: 'individual.BusinessDetailsTabLabel', ref: BusinessDetailsTabLabel },
+    { key: 'individual.BusinessDetailsTabPanel', ref: BusinessDetailsTabPanel },
   ],
   'individual.TabPanel.label': [
     BenefitPlansListTabLabel,
@@ -133,6 +137,7 @@ const DEFAULT_CONFIG = {
     IndividalTaskTabLabel,
     BenefitsTabLabel,
     GroupIndividualHistoryTabLabel,
+    BusinessDetailsTabLabel,
   ],
   'individual.TabPanel.panel': [
     BenefitPlansListTabPanel,
@@ -140,6 +145,7 @@ const DEFAULT_CONFIG = {
     IndividalTaskTabPanel,
     BenefitsTabPanel,
     GroupIndividualHistoryTabPanel,
+    BusinessDetailsTabPanel,
   ],
   'group.TabPanel.label': [
     IndividualsListTabLabel,
