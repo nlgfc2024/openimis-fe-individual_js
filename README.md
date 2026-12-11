@@ -53,3 +53,29 @@ None
 * `fe-individual.group_kyc_export`: optional object that enables the KYC group export when its `fields` array is non-empty. It accepts `fields`, `columnLabels` (field-to-translation-ID map), and optional `label`, `pickerLabel`, `pickerPubRef`, `pickerProps`, and `parameters`. It is omitted by default so installations without KYC support do not show the option.
 
 The KYC export requires the configured fields and corresponding backend export support to be available in the installation.
+
+## Household validation search filters (UAT-022)
+
+The `fe-individual` frontend ModuleConfiguration (`layer=fe`, `is_exposed=true`)
+can opt into two standard Household search controls:
+
+```json
+{
+  "show_group_validation_status_filter": true,
+  "show_group_validation_upload_date_filter": true
+}
+```
+
+Both settings default to `false`. The status dropdown (All, Verified, Not verified)
+and clearable upload-date picker appear immediately after Last Name. Missing
+Location stays in the existing options row below the geographic selectors.
+
+Status queries use the existing backend `validationStatus` argument. Upload date
+matches the UTC calendar-date prefix of `Group.json_ext.validation_uploaded_at`;
+it does not search `last_verified_date` (field-validation date), household update
+time, or all historical upload attempts. Households without an upload timestamp
+do not match a selected date. Clearing either control removes its restriction.
+Search, pagination and CSV export merge upload-date predicates with Advanced
+Filters into a single `customFilters` argument, preserving both interfaces' state.
+The backend must support the existing string custom-filter protocol and
+`validationStatus`; no new backend argument or database migration is needed.

@@ -5,6 +5,8 @@ import {
 } from '@material-ui/core';
 import { useModulesManager } from '@openimis/fe-core';
 import Filter from './Filter';
+import GroupValidationFilters from './GroupValidationFilters';
+import { getGroupValidationFilterVisibility } from '../util/group-validation-filters';
 import { defaultFilterStyles } from '../util/styles';
 
 function GroupFilter({
@@ -29,6 +31,15 @@ function GroupFilter({
       onChangeFilters={onChangeFilters}
       filterFields={filterFields}
       optionFields={optionFields}
+      additionalFields={(
+        <GroupValidationFilters
+          intl={intl}
+          classes={classes}
+          filters={filters}
+          onChangeFilters={onChangeFilters}
+          visibility={getGroupValidationFilterVisibility(modulesManager)}
+        />
+      )}
     />
   );
 }

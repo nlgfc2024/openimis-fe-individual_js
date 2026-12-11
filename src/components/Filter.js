@@ -65,7 +65,7 @@ function FilterCheckbox({
 }
 
 function Filter({
-  intl, classes, filters, onChangeFilters, filterFields, optionFields = [],
+  intl, classes, filters, onChangeFilters, filterFields, optionFields = [], additionalFields = null,
 }) {
   const { onChangeStringFilter, onChangeFilter } = useFilterChangeHandler(onChangeFilters);
 
@@ -81,6 +81,8 @@ function Filter({
           classes={classes}
         />
       ))}
+
+      {additionalFields}
 
       <Grid item xs={12}>
         <PublishedComponent
