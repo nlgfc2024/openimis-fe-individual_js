@@ -65,12 +65,14 @@ function FilterCheckbox({
 }
 
 function Filter({
-  intl, classes, filters, onChangeFilters, filterFields, optionFields = [], additionalFields = null,
+  intl, classes, filters, onChangeFilters, filterFields, optionFields = [],
+  additionalFields = null, leadingFields = null,
 }) {
   const { onChangeStringFilter, onChangeFilter } = useFilterChangeHandler(onChangeFilters);
 
   return (
     <Grid container className={classes.form}>
+      {leadingFields}
       {filterFields.map((field) => (
         <FilterTextInput
           key={field.name}

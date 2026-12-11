@@ -14,6 +14,7 @@ const core = {
   SearchFilterOptions: 'options-row',
   formatMessage: (_intl, _module, key) => key,
   useModulesManager: () => ({ getConf: (_module, key, fallback) => configuration[key] ?? fallback }),
+  decodeId: (id) => `decoded-${id}`,
 };
 const mui = {
   Grid: 'grid', FormControlLabel: 'checkbox-label', Checkbox: 'checkbox',
@@ -90,4 +91,65 @@ test('selecting and clearing the normal controls emits independent Searcher chan
 test('default installations retain the existing controls without validation inputs', () => {
   configuration = {};
   assert.equal(render().some((node) => node.type === 'select-control' || node.props.pubRef === 'core.DatePicker'), false);
+});
+
+test('programme picker scopes membership and clears only validation controls becoming hidden', () => {
+  configuration = {
+    show_group_validation_status_filter: true,
+    show_group_validation_upload_date_filter: true,
+    group_search_validation_filters: {
+      showProgramPicker: true,
+      defaults: { status: false, uploadDate: false },
+      programmes: {
+        '202612202': { status: true, uploadDate: true },
+        '202660956': { status: true, uploadDate: false },
+      },
+    },
+  };
+  const rmep = { id: 'rmep-global-id', code: '202612202', name: 'RMEP' };
+  const upg = { id: 'upg-global-id', code: '202660956', name: 'UPG' };
+  const filters = {
+    benefitPlanId: { value: rmep, filter: 'benefitPlanId: "rmep-id"' },
+    validationStatus: { value: 'VERIFIED', filter: 'validationStatus: "VERIFIED"' },
+    validationUploadDate: util.groupValidationUploadDateChange('2026-12-10'),
+    firstName: { value: 'Mary', filter: 'firstName: "Mary"' },
+    customFilters: { value: ['form_number'], filter: 'customFilters: ["form_number__icontains__string=\\"123\\""]' },
+  };
+  const onChangeFilters = (changes) => changes.forEach(({ id, value, filter: query }) => {
+    if (value === null) delete filters[id];
+    else filters[id] = { value, filter: query };
+  });
+  let nodes = render({ filters, onChangeFilters });
+  let picker = nodes.find((node) => node.props.pubRef === 'socialProtection.BenefitPlanPicker');
+  assert.equal(picker.props.type, 'GROUP');
+  assert.equal(picker.props.value, rmep);
+  picker.props.onChange(upg);
+  assert.equal(filters.benefitPlanId.filter, 'benefitPlanId: "decoded-upg-global-id"');
+  assert.equal(filters.validationUploadDate, undefined);
+  assert.equal(filters.validationStatus.value, 'VERIFIED');
+  assert.equal(filters.firstName.value, 'Mary');
+  assert.ok(filters.customFilters.filter.includes('form_number'));
+  nodes = render({ filters, onChangeFilters });
+  assert.equal(nodes.some((node) => node.props.pubRef === 'core.DatePicker'), false);
+  picker = nodes.find((node) => node.props.pubRef === 'socialProtection.BenefitPlanPicker');
+  picker.props.onChange(null);
+  assert.equal(filters.benefitPlanId, undefined);
+  assert.equal(filters.validationStatus, undefined);
+  assert.equal(render({ filters, onChangeFilters }).some((node) => node.type === 'select-control'), false);
+});
+
+test('parent programme context takes precedence and omits the editable picker', () => {
+  configuration = {
+    group_search_validation_filters: {
+      showProgramPicker: true,
+      programmes: { RMEP: { status: true, uploadDate: false }, UPG: { status: false, uploadDate: true } },
+    },
+  };
+  const nodes = render({
+    programme: { id: 'rmep', code: 'RMEP' },
+    filters: { benefitPlanId: { value: { id: 'upg', code: 'UPG' } } },
+  });
+  assert.ok(nodes.some((node) => node.type === 'select-control'));
+  assert.equal(nodes.some((node) => node.props.pubRef === 'core.DatePicker'), false);
+  assert.equal(nodes.some((node) => node.props.pubRef === 'socialProtection.BenefitPlanPicker'), false);
 });
